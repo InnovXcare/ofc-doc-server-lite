@@ -310,10 +310,25 @@ class DocBuilderConverter {
       normalizeTextPr(oRun.GetTextPr());
     }
 
-    // List markers can carry their own formatting separate from runs.
+    // Paragraph-level shading and list markers carry their own formatting
+    // separate from runs.
     function normalizeParagraph(oParagraph) {
       if (!oParagraph) {
         return;
+      }
+
+      // Pasting an HTML table cell with a background color also shades each
+      // paragraph inside it (w:pPr/w:shd), not just the cell itself.
+      if (oParagraph.GetParaPr) {
+        var oParaPr = oParagraph.GetParaPr();
+        if (
+          oParaPr &&
+          oParaPr.ParaPr &&
+          oParaPr.ParaPr.Shd &&
+          colorInList(oParaPr.ParaPr.Shd.Fill, REMOVE_HIGHLIGHT_COLORS)
+        ) {
+          oParaPr.SetShd("nil", 0, 0, 0);
+        }
       }
 
       var oNumberingLevel = null;
