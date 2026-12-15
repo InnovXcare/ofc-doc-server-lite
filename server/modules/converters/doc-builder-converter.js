@@ -149,6 +149,10 @@ class DocBuilderConverter {
 
     function renderHeaderTable(oDescriptor) {
       var oTable = Api.CreateTable(oDescriptor.cols, oDescriptor.rows);
+      // Some Document Builder versions take rows first. Check before filling cells.
+      if (oTable.GetRowsCount() !== oDescriptor.rows) {
+        oTable = Api.CreateTable(oDescriptor.rows, oDescriptor.cols);
+      }
       oTable.SetWidth(oDescriptor.width.unit, oDescriptor.width.value);
       oTable.SetTableCellMarginTop(0);
       oTable.SetTableCellMarginBottom(0);
