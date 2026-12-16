@@ -24,7 +24,8 @@
   "overrides": {
     "celebrate": {
       "lodash": "^4.18.1"
-    }
+    },
+    "css-what": "^8.1.0"
   },
   "resolutions": {
     "lodash": "4.18.1"
