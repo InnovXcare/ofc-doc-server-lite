@@ -42,7 +42,7 @@ RUN gcc -shared -fPIC -O2 -o /opt/x2t_keep_with_changes.so \
 
 
 
-FROM public.ecr.aws/lambda/nodejs:22 AS lambda
+FROM public.ecr.aws/lambda/nodejs:24 AS lambda
 
 
 # We can set any lambda specific envs here if required
