@@ -1,5 +1,6 @@
 const { promises: fs } = require("fs");
-const { load } = require("cheerio");
+const { parse: parseHtml } = require("parse5");
+const { adapter } = require("parse5-htmlparser2-tree-adapter");
 
 const CONTAINER_TAGS = new Set([
   "div",
@@ -33,8 +34,10 @@ class HeaderHtmlParser {
 
   parse(html) {
     if (!html) return [];
-    const $ = load(html);
-    return this.parseBlockChildren($, $("body").get(0));
+    const document = parseHtml(html, { treeAdapter: adapter });
+    const root = document.children.find((node) => node.name === "html");
+    const body = root?.children.find((node) => node.name === "body");
+    return this.parseBlockChildren(body);
   }
 
   getStyleMap(node) {
@@ -226,7 +229,7 @@ class HeaderHtmlParser {
     };
   }
 
-  parseBlockChildren($, parent) {
+  parseBlockChildren(parent) {
     const result = [];
     for (const child of parent?.children || []) {
       if (child.type === "text") {
@@ -252,7 +255,7 @@ class HeaderHtmlParser {
         const table = this.parseTable(child);
         if (table) result.push(table);
       } else if (CONTAINER_TAGS.has(tag)) {
-        result.push(...this.parseBlockChildren($, child));
+        result.push(...this.parseBlockChildren(child));
       } else {
         const heading = { h1: "Heading 1", h2: "Heading 2", h3: "Heading 3" }[
           tag
