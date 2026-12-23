@@ -314,10 +314,25 @@ class DocBuilderConverter {
       normalizeTextPr(oRun.GetTextPr());
     }
 
-    // List markers can carry their own formatting separate from runs.
+    // Paragraph-level shading and list markers carry their own formatting
+    // separate from runs.
     function normalizeParagraph(oParagraph) {
       if (!oParagraph) {
         return;
+      }
+
+      // Pasting an HTML table cell with a background color also shades each
+      // paragraph inside it (w:pPr/w:shd), not just the cell itself.
+      if (oParagraph.GetParaPr) {
+        var oParaPr = oParagraph.GetParaPr();
+        if (
+          oParaPr &&
+          oParaPr.ParaPr &&
+          oParaPr.ParaPr.Shd &&
+          colorInList(oParaPr.ParaPr.Shd.Fill, REMOVE_HIGHLIGHT_COLORS)
+        ) {
+          oParaPr.SetShd("nil", 0, 0, 0);
+        }
       }
 
       var oNumberingLevel = null;
@@ -341,6 +356,13 @@ class DocBuilderConverter {
         var cellCount = oRow.GetCellsCount();
         for (var c = cellCount - 1; c >= 0; c--) {
           var oCell = oRow.GetCell(c);
+          // ToJSON exposes direct cell properties in the compiled SDK.
+          var oCellShading = JSON.parse(oCell.ToJSON()).shd;
+          var oFill = oCellShading && oCellShading.fill;
+          if (oFill && !oFill.auto && colorInList(oFill, REMOVE_HIGHLIGHT_COLORS)) {
+            // The final argument clears the fill. The RGB values are ignored.
+            oCell.SetBackgroundColor(0, 0, 0, true);
+          }
           var oCellContent = oCell.GetContent();
           if (oCellContent) {
             processElement(oCellContent);
