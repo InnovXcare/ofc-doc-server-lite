@@ -1,6 +1,9 @@
 const { promises: fs } = require("fs");
-const { parse: parseHtml } = require("parse5");
-const { adapter } = require("parse5-htmlparser2-tree-adapter");
+
+// parse5 8 is ESM-only; import() works from CommonJS in the Lambda runtime, require() does not.
+let parse5Modules;
+const loadParse5 = () =>
+  (parse5Modules ??= Promise.all([import("parse5"), import("parse5-htmlparser2-tree-adapter")]));
 
 const CONTAINER_TAGS = new Set([
   "div",
@@ -32,8 +35,9 @@ class HeaderHtmlParser {
     return this.parse(html);
   }
 
-  parse(html) {
+  async parse(html) {
     if (!html) return [];
+    const [{ parse: parseHtml }, { adapter }] = await loadParse5();
     const document = parseHtml(html, { treeAdapter: adapter });
     const root = document.children.find((node) => node.name === "html");
     const body = root?.children.find((node) => node.name === "body");

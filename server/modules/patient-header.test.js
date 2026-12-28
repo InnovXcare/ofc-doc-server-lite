@@ -4,8 +4,8 @@ const vm = require("node:vm");
 const HeaderHtmlParser = require("./header-html-parser");
 const DocBuilderConverter = require("./converters/doc-builder-converter");
 
-test("patient header preserves four rows and two columns with either Builder argument order", () => {
-  const header = new HeaderHtmlParser().parse(
+test("patient header preserves four rows and two columns with either Builder argument order", async () => {
+  const header = await new HeaderHtmlParser().parse(
     "<table>" + "<tr><td>Name</td><td>Value</td></tr>".repeat(4) + "</table>"
   );
   const script = new DocBuilderConverter().generateDocBuilderScript(
